@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#111a24">
+    <title>The Last Shift — Office Escape</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="app-shell" id="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="The Last Shift home">
+          <span class="brand-mark" aria-hidden="true">⌁</span>
+          <span>AFTER<span class="brand-light">HOURS</span></span>
+        </a>
+        <div class="topbar-center"><span class="live-dot"></span> NIGHT SHIFT · FLOOR <span id="current-floor">01</span></div>
+        <div class="topbar-right">
+          <span class="collection-count"><span aria-hidden="true">✦</span> <b id="keepsake-count">0</b><span class="count-label"> / <span id="level-total">30</span> keepsakes</span></span>
+          <button class="fullscreen-button" id="fullscreen-toggle" type="button" aria-label="Enter full screen" title="Enter full screen" aria-pressed="false">⛶</button>
+          <button class="sound-button" id="sound-toggle" type="button" aria-label="Toggle sound effects" title="Toggle sound effects">♫</button>
+        </div>
+      </header>
+
+      <section class="game-layout" aria-label="Office escape game">
+        <aside class="left-rail">
+          <div class="chapter-label">THE BUILDING</div>
+          <div class="rail-title">One more<br>floor to go.</div>
+          <p class="rail-copy">Everyone else clocked out hours ago. The front door didn't.</p>
+          <div class="rail-rule"></div>
+          <div class="progress-label"><span>YOUR WAY OUT</span><strong id="progress-value">01 <i>/ 30</i></strong></div>
+          <div class="progress-track"><div id="progress-bar"></div></div>
+          <div class="level-grid" id="level-grid" aria-label="Level select"></div>
+          <div class="rail-foot"><span class="mini-key">↵</span> progress saves automatically</div>
+        </aside>
+
+        <section class="play-column">
+          <div class="mission-bar">
+            <div class="mission-info">
+              <div class="eyebrow"><span id="level-number">LEVEL 01</span><span class="eyebrow-dot">·</span><span id="level-difficulty">WARM-UP</span></div>
+              <h1 id="level-title">The Reception Desk</h1>
+              <p id="level-brief">Find your way out of the building.</p>
+            </div>
+            <div class="mission-objective">
+              <span class="objective-icon" id="objective-icon">⌕</span>
+              <span><small>YOUR OBJECTIVE</small><strong id="objective-text">Find the exit key</strong></span>
+            </div>
+          </div>
+
+          <div class="room-frame">
+            <div class="room-topline">
+              <span><span class="room-light"></span> <b id="room-name">RECEPTION</b> <span class="room-separator">/</span> AFTER HOURS</span>
+              <span class="room-clock" id="clock">11:48 PM</span>
+            </div>
+            <div id="room" class="room" role="application" aria-label="Office room. Use arrow keys or WASD to move relative to the view.">
+              <canvas id="room-canvas" class="room-canvas" aria-label="Interactive 3D office"></canvas>
+              <div class="room-overlay" id="room-overlay" aria-live="polite"></div>
+            </div>
+            <div class="room-bottomline">
+              <span id="room-status">The building is quiet. Too quiet.</span>
+              <span class="room-size">NIGHT SHIFT · EST. 1998</span>
+            </div>
+          </div>
+
+          <div class="game-controls">
+            <div class="controls-hint">
+              <span class="keycap">W</span><span class="keycap">A</span><span class="keycap">S</span><span class="keycap">D</span>
+              <span class="hint-copy">or arrows (relative to view)</span>
+              <span class="hint-divider"></span>
+              <span class="keycap keycap-wide">E</span><span class="hint-copy">inspect / interact</span>
+            </div>
+            <div class="touch-controls" aria-label="Touch movement controls relative to the current view">
+              <button type="button" data-move="up" aria-label="Move up">↑</button>
+              <div><button type="button" data-move="left" aria-label="Move left">←</button><button type="button" data-move="down" aria-label="Move down">↓</button><button type="button" data-move="right" aria-label="Move right">→</button></div>
+            </div>
+            <button type="button" id="interact-button" class="interact-button"><span class="interact-key">E</span> INTERACT</button>
+          </div>
+
+          <div class="story-note"><span class="note-mark">“</span><span id="flavor-text">The lobby clock stopped at 11:48. It always does.</span><span class="story-byline">— YOUR VERY LAST SHIFT</span></div>
+        </section>
+
+        <aside class="right-rail">
+          <div class="chapter-label">SHIFT NOTES</div>
+          <h2 class="notes-heading">A few things<br>to remember.</h2>
+          <div class="tip-card">
+            <span class="tip-number">01</span>
+            <div><strong>Take a look around.</strong><p>Walk up to anything interesting and press <kbd>E</kbd>. Clues are rarely where they should be.</p></div>
+          </div>
+          <div class="tip-card">
+            <span class="tip-number">02</span>
+            <div><strong>Leave with a little loot.</strong><p>There’s a keepsake hidden on every floor. It’s not required. You want it anyway.</p></div>
+          </div>
+          <div class="tip-card">
+            <span class="tip-number">03</span>
+            <div><strong>Think before you type.</strong><p>Keypads need the answer to every clue. Keys, on the other hand, are exactly what they sound like.</p></div>
+          </div>
+          <div class="found-card">
+            <div class="found-heading"><span>POCKET INVENTORY</span><span class="inventory-count" id="inventory-count">0</span></div>
+            <div id="inventory" class="inventory-empty">Nothing yet. Check the room.</div>
+          </div>
+          <button type="button" id="reset-progress" class="reset-button">↻ <span>Reset saved progress</span></button>
+        </aside>
+      </section>
+      <footer class="page-footer"><span>THE LAST SHIFT</span><span>A LITTLE OFFICE ADVENTURE</span><span>NO OVERTIME, PLEASE.</span></footer>
+      <div class="modal-backdrop" id="modal-backdrop" hidden>
+        <section class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+          <button type="button" class="modal-close" id="modal-close" aria-label="Close dialog">×</button>
+          <div class="modal-kicker" id="modal-kicker">SHIFT NOTE</div>
+          <h2 id="modal-title"></h2>
+          <div id="modal-content"></div>
+          <div id="modal-actions" class="modal-actions"></div>
+        </section>
+      </div>
+    </main>
+    <script type="module" src="src/main.js"></script>
+  </body>
+</html>
