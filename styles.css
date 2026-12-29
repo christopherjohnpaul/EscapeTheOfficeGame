@@ -43,7 +43,7 @@ button { font: inherit; }
 .sound-button { color: #aaa99f; background: none; border: 0; font-size: 17px; cursor: pointer; }
 .fullscreen-button { display:grid;place-items:center;width:36px;height:36px;color:#aaa99f;background:#202d31;border:1px solid rgba(226,223,204,.15);font-size:18px;line-height:1;cursor:pointer; }
 .fullscreen-button:hover,.fullscreen-button.fullscreen-on { color:var(--gold); }
-.game-layout { display: grid; grid-template-columns: 162px minmax(500px, 1fr) 185px; gap: clamp(18px, 1.8vw, 26px); padding-top: 37px; align-items: start; }
+.game-layout { display: grid; grid-template-columns: 162px minmax(500px, 1fr) 185px; gap: clamp(18px, 1.8vw, 26px); padding-top: 20px; align-items: start; }
 .left-rail,.right-rail { min-width: 0; }
 .chapter-label,.eyebrow,.mission-objective small,.found-heading,.room-topline,.room-bottomline,.page-footer,.progress-label,.rail-foot,.inventory-count,.modal-kicker {
   font-family: 'DM Mono', monospace; letter-spacing: .12em;
@@ -175,7 +175,7 @@ kbd { color:#d5b879;border:1px solid rgba(215,187,121,.3);padding:1px 4px;border
   .app-shell { padding:0 15px; }
   .topbar { height:58px; }
   .topbar-center { display:none; }
-  .game-layout { display:flex;flex-direction:column;gap:17px;padding-top:20px; }
+  .game-layout { display:flex;flex-direction:column;gap:17px;padding-top:12px; }
   .left-rail { order:2;width:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,49vw);align-items:center;column-gap:15px; }
   .left-rail .chapter-label,.left-rail .rail-title,.left-rail .rail-copy,.left-rail .rail-rule,.left-rail .rail-foot { display:none; }
   .progress-label { grid-column:1;grid-row:1; }
