@@ -1,5 +1,5 @@
 import { LEVELS } from "./data/levels.js";
-import { ROOM_FURNITURE, ROOM_SIZE } from "./data/room-config.js";
+import { getRoomDesign, ROOM_SIZE } from "./data/room-config.js";
 import { createRoomItems, isAdjacent, isBlocked } from "./game/room-state.js";
 import { createProgressStore } from "./services/progress-store.js";
 import { createHud } from "./ui/hud.js";
@@ -38,6 +38,10 @@ render();
 
 function currentLevel() {
   return LEVELS[state.levelIndex];
+}
+
+function currentRoomDesign() {
+  return getRoomDesign(currentLevel(), state.levelIndex);
 }
 
 function persistProgress() {
@@ -86,7 +90,7 @@ function move(direction) {
     interactWithDoor();
     return;
   }
-  if (isBlocked(next.x, next.y, ROOM_FURNITURE, ROOM_SIZE)) return;
+  if (isBlocked(next.x, next.y, currentRoomDesign().furniture, ROOM_SIZE)) return;
   state.player = next;
   state.facing = movement;
   roomView.move(state.player, movement);
