@@ -152,6 +152,13 @@ export function createRoomView(canvas) {
     }
     world = createRoomWorld(level, levelIndex, player, items);
     world.playerPosition = { x: player.x, y: player.y };
+    hemisphere.color.set(world.palette.ambient);
+    hemisphere.groundColor.set(world.palette.floor);
+    keyLight.color.set(world.palette.key);
+    fillLight.color.set(world.palette.fill);
+    keyLight.intensity = 2.8 + (world.design.paletteIndex % 4) * .18;
+    fillLight.intensity = .85 + (world.design.paletteIndex % 3) * .14;
+    renderer.toneMappingExposure = 1.08 + (world.design.paletteIndex % 5) * .04;
     scene.background = new THREE.Color(world.palette.wall).multiplyScalar(.52);
     scene.fog = new THREE.Fog(scene.background, 24, 48);
     scene.add(world.group);

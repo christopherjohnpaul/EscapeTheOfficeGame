@@ -5,6 +5,10 @@ game state, storage, and UI modules. Vite discovers every level module matching
 `src/levels/level-*.js`. Its explorable office is rendered in 3D with Three.js
 and requires a browser with WebGL enabled.
 
+Each floor gets its own deterministic furniture layout, room palette, window
+and wall treatment, themed equipment, and keepsake model. New floors inherit
+these visual variations from their room and keepsake descriptions.
+
 ## Run it
 
 ```sh

@@ -1,14 +1,24 @@
 import * as THREE from "three";
-import { ROOM_FURNITURE, ROOM_SIZE } from "../data/room-config.js";
+import { getRoomDesign, ROOM_SIZE } from "../data/room-config.js";
 
 export const CELL_SIZE = 1.5;
 
 const PALETTES = [
-  { floor: 0x7d6948, wall: 0x2a4149, wood: 0x735039, accent: 0xe9bb70, light: 0xffd49a },
-  { floor: 0x58706c, wall: 0x253d43, wood: 0x715943, accent: 0xb9d3bb, light: 0xd4e7c2 },
-  { floor: 0x6a6255, wall: 0x333e49, wood: 0x68513f, accent: 0xe0b989, light: 0xffd1a0 },
-  { floor: 0x536a78, wall: 0x223541, wood: 0x765741, accent: 0x9fc8d6, light: 0xc5e8ff },
-  { floor: 0x76664d, wall: 0x36464a, wood: 0x66503e, accent: 0xd8b977, light: 0xffd997 }
+  { floor: 0x7d6948, wall: 0x2a4149, wood: 0x735039, accent: 0xe9bb70, light: 0xffd49a, sky: 0x24465c, skyline: 0x172b3b, ambient: 0xdce9e7, key: 0xffdfb7, fill: 0x9bc4d5 },
+  { floor: 0x58706c, wall: 0x253d43, wood: 0x715943, accent: 0xb9d3bb, light: 0xd4e7c2, sky: 0x284c50, skyline: 0x1b3435, ambient: 0xd4e7dc, key: 0xd9f0c4, fill: 0x8dbdc0 },
+  { floor: 0x6a6255, wall: 0x333e49, wood: 0x68513f, accent: 0xe0b989, light: 0xffd1a0, sky: 0x3f4959, skyline: 0x202c3a, ambient: 0xe3e0d9, key: 0xffd0a6, fill: 0xb0c3d2 },
+  { floor: 0x536a78, wall: 0x223541, wood: 0x765741, accent: 0x9fc8d6, light: 0xc5e8ff, sky: 0x1e4761, skyline: 0x132d40, ambient: 0xd1e8f4, key: 0xc0eaff, fill: 0x89b6d2 },
+  { floor: 0x76664d, wall: 0x36464a, wood: 0x66503e, accent: 0xd8b977, light: 0xffd997, sky: 0x495443, skyline: 0x28362e, ambient: 0xe6e1d0, key: 0xffd997, fill: 0xb4c7a6 },
+  { floor: 0x5c514c, wall: 0x3b3339, wood: 0x754b45, accent: 0xe79f89, light: 0xffc4a4, sky: 0x563f52, skyline: 0x342a3d, ambient: 0xedd9d6, key: 0xffc0a3, fill: 0xb998b1 },
+  { floor: 0x5d665f, wall: 0x293d3a, wood: 0x6f5842, accent: 0xd6c187, light: 0xffdfaa, sky: 0x395451, skyline: 0x1f3436, ambient: 0xe1e7d8, key: 0xffdfa9, fill: 0xa2c8bc },
+  { floor: 0x464e66, wall: 0x242d46, wood: 0x544d64, accent: 0x98a9e4, light: 0xbac8ff, sky: 0x303f70, skyline: 0x1a2446, ambient: 0xd7d8ef, key: 0xc4caff, fill: 0x9ca9db },
+  { floor: 0x66534b, wall: 0x332a35, wood: 0x795442, accent: 0xe2a878, light: 0xffcd94, sky: 0x4c3a53, skyline: 0x2c293d, ambient: 0xe7d9d4, key: 0xffca98, fill: 0xc39ab0 },
+  { floor: 0x5a5d50, wall: 0x2b3935, wood: 0x685b43, accent: 0xcbb377, light: 0xf3d79d, sky: 0x3e5048, skyline: 0x263531, ambient: 0xe0e4d7, key: 0xf6d8a2, fill: 0xa9c4a9 },
+  { floor: 0x6a6053, wall: 0x353943, wood: 0x67503f, accent: 0xcbb78c, light: 0xffe1b5, sky: 0x414858, skyline: 0x252a39, ambient: 0xe6e2d9, key: 0xffd9b2, fill: 0xb3c1d0 },
+  { floor: 0x516858, wall: 0x233d39, wood: 0x66513e, accent: 0x9bcb97, light: 0xcaf0b2, sky: 0x2c584e, skyline: 0x1a3734, ambient: 0xd6e8d9, key: 0xcaf1b6, fill: 0x8ec5a7 },
+  { floor: 0x51585e, wall: 0x292f39, wood: 0x5c4c43, accent: 0xb5c3d0, light: 0xd6e6f4, sky: 0x354a5b, skyline: 0x1d2b37, ambient: 0xd8e2eb, key: 0xd7e9f8, fill: 0x8eabc1 },
+  { floor: 0x625e49, wall: 0x313a39, wood: 0x70553e, accent: 0xe4c26d, light: 0xffe29b, sky: 0x43524d, skyline: 0x293a37, ambient: 0xe5e5d7, key: 0xffe39e, fill: 0xb3c9b0 },
+  { floor: 0x53616b, wall: 0x2b3541, wood: 0x655144, accent: 0xb9d7e5, light: 0xd5efff, sky: 0x344c64, skyline: 0x1e3048, ambient: 0xdde8ee, key: 0xd9efff, fill: 0x9dbbd3 }
 ];
 
 const ITEM_COLORS = [0xe3b765, 0x88c4ae, 0xd8876c, 0x78a9cc, 0xb69ad6, 0xe09259];
@@ -52,7 +62,18 @@ function createMaterialSet(palette) {
   const wood = material(palette.wood);
   return {
     wall: material(palette.wall),
-    trim: material(0x536267, .55, .28),
+    trim: material(new THREE.Color(palette.wall).lerp(new THREE.Color(palette.accent), .38), .55, .28),
+    wallAccent: material(palette.accent, .46, .22),
+    windowSky: material(palette.sky, .48),
+    windowCity: material(palette.skyline, .66),
+    windowGlass: new THREE.MeshStandardMaterial({
+      color: 0x9bc7d7,
+      roughness: .2,
+      metalness: .18,
+      transparent: true,
+      opacity: .48,
+      depthWrite: false
+    }),
     floor: Array.from({ length: 5 }, (_, index) => {
       const shade = new THREE.Color(palette.floor).offsetHSL(0, .025 * (index - 2), .045 * (index - 2));
       return new THREE.MeshStandardMaterial({ color: shade, roughness: .82 });
@@ -81,7 +102,7 @@ function createMaterialSet(palette) {
   };
 }
 
-function addFloor(group, mats) {
+function addFloor(group, mats, design) {
   const width = ROOM_SIZE.columns * CELL_SIZE;
   const depth = ROOM_SIZE.rows * CELL_SIZE;
   addBox(group, width + .5, .28, depth + .5, mats.metalDark, 0, -.2, 0);
@@ -91,13 +112,98 @@ function addFloor(group, mats) {
   for (let y = 0; y < ROOM_SIZE.rows; y += 1) {
     for (let x = 0; x < ROOM_SIZE.columns; x += 1) {
       const position = gridToWorld(x, y);
-      const tileMaterial = mats.floor[(x * 3 + y * 2) % mats.floor.length];
+      const tile = design.wallStyle % 2
+        ? x + y * 2 + (x % 2) * y
+        : x * 3 + y * 2;
+      const tileMaterial = mats.floor[tile % mats.floor.length];
       addMesh(group, tileGeometry, tileMaterial, { x: position.x, y: .045, z: position.z });
     }
   }
 }
 
-function addWalls(group, mats) {
+function addWindows(group, mats, design) {
+  const width = ROOM_SIZE.columns * CELL_SIZE;
+  const depth = ROOM_SIZE.rows * CELL_SIZE;
+  const windows = design.windows;
+  const y = 2.12;
+  const z = -depth / 2 + .2;
+
+  windows.centers.forEach((center, index) => {
+    const windowWidth = windows.widths?.[index] || windows.width;
+    const windowHeight = windows.height;
+    const bottom = y - windowHeight / 2;
+    const top = y + windowHeight / 2;
+
+    addBox(group, windowWidth + .22, windowHeight + .22, .1, mats.trim, center, y, z);
+    addBox(group, windowWidth, windowHeight, .045, mats.windowSky, center, y, z + .06, { castShadow: false });
+    for (let building = 0; building < 4; building += 1) {
+      const buildingWidth = windowWidth * (.12 + (building % 2) * .035);
+      const buildingHeight = windowHeight * (.22 + ((building + index) % 3) * .1);
+      const buildingX = center - windowWidth * .4 + building * windowWidth * .25;
+      addBox(
+        group,
+        buildingWidth,
+        buildingHeight,
+        .025,
+        mats.windowCity,
+        buildingX,
+        bottom + buildingHeight / 2,
+        z + .09,
+        { castShadow: false }
+      );
+    }
+
+    addBox(group, windowWidth, windowHeight, .025, mats.windowGlass, center, y, z + .12, { castShadow: false });
+    addBox(group, windowWidth + .12, .09, .12, mats.trim, center, top + .04, z + .12);
+    addBox(group, windowWidth + .12, .09, .16, mats.trim, center, bottom - .04, z + .12);
+    for (const side of [-1, 1]) {
+      addBox(group, .09, windowHeight + .08, .12, mats.trim, center + side * (windowWidth / 2 + .015), y, z + .12);
+    }
+
+    if (design.windowStyle % 3 === 0) {
+      addBox(group, .07, windowHeight, .14, mats.trim, center, y, z + .16);
+    } else if (design.windowStyle % 3 === 1) {
+      for (let blind = 0; blind < 5; blind += 1) {
+        addBox(group, windowWidth, .045, .045, mats.wallAccent, center, top - .15 - blind * .15, z + .15, { castShadow: false });
+      }
+    } else {
+      addBox(group, .055, windowHeight, .14, mats.wallAccent, center, y, z + .16);
+      addBox(group, windowWidth, .055, .14, mats.wallAccent, center, y, z + .16);
+    }
+  });
+}
+
+function addWallTreatment(group, mats, design) {
+  const width = ROOM_SIZE.columns * CELL_SIZE;
+  const depth = ROOM_SIZE.rows * CELL_SIZE;
+  const backZ = -depth / 2 + .16;
+  const treatment = design.wallStyle;
+
+  if (treatment % 3 === 0) {
+    addBox(group, width, .2, .08, mats.wallAccent, 0, .62, backZ, { castShadow: false });
+    for (const x of [-9, -6.5, -4, 4, 6.5, 9]) {
+      addBox(group, .055, 2.65, .05, mats.trim, x, 1.65, backZ, { castShadow: false });
+    }
+  } else if (treatment % 3 === 1) {
+    addBox(group, width, .09, .08, mats.wallAccent, 0, 1.02, backZ, { castShadow: false });
+    addBox(group, width, .09, .08, mats.trim, 0, .55, backZ, { castShadow: false });
+    for (const x of [-10, -7, -4, -1, 2, 5, 8, 10.5]) {
+      addBox(group, 1.9, .055, .05, mats.wallAccent, x, .78, backZ, { castShadow: false });
+    }
+  } else {
+    addBox(group, width, .08, .08, mats.wallAccent, 0, .48, backZ, { castShadow: false });
+    for (const x of [-9.5, -6, -2.5, 1, 4.5, 8]) {
+      addBox(group, 2.55, .055, .05, mats.trim, x, .76, backZ, { castShadow: false });
+      addBox(group, .055, .52, .05, mats.trim, x - 1.25, .75, backZ, { castShadow: false });
+      addBox(group, .055, .52, .05, mats.trim, x + 1.25, .75, backZ, { castShadow: false });
+    }
+  }
+
+  const sideX = -width / 2 + .16;
+  addBox(group, .08, .14, depth, mats.wallAccent, sideX, .48, 0, { castShadow: false });
+}
+
+function addWalls(group, mats, design) {
   const width = ROOM_SIZE.columns * CELL_SIZE;
   const depth = ROOM_SIZE.rows * CELL_SIZE;
   const wallHeight = 3.2;
@@ -112,17 +218,12 @@ function addWalls(group, mats) {
   }
 
   addBox(group, width + .05, .16, .3, mats.trim, 0, .14, -depth / 2 + .17);
-  for (const x of [-5.5, -.5, 4.5]) {
-    addBox(group, 3.5, 1.35, .08, mats.screen, x, 2.05, -depth / 2 + .15, { castShadow: false });
-    addBox(group, .09, 1.55, .14, mats.trim, x - 1.78, 2.05, -depth / 2 + .15);
-    addBox(group, .09, 1.55, .14, mats.trim, x + 1.78, 2.05, -depth / 2 + .15);
-    addBox(group, 3.62, .09, .14, mats.trim, x, 2.83, -depth / 2 + .15);
-    addBox(group, .09, 1.35, .15, mats.trim, x, 2.05, -depth / 2 + .15);
-  }
-
   for (const x of [-9.7, -3.4, 3.4, 9.7]) {
     addBox(group, .12, 3.25, .16, mats.trim, x, 1.6, -depth / 2 + .08);
   }
+
+  addWindows(group, mats, design);
+  addWallTreatment(group, mats, design);
 }
 
 function createChair(group, mats, x, z) {
@@ -225,6 +326,121 @@ function createDeskLamp(group, mats, x, z) {
   group.add(light);
 }
 
+function createCouch(group, mats, x, z) {
+  const upholstery = material(0x56766f, .86);
+  addBox(group, 1.45, .35, .72, upholstery, x, .48, z);
+  addBox(group, 1.45, .66, .18, upholstery, x, .88, z - .29);
+  for (const side of [-1, 1]) {
+    addBox(group, .2, .62, .72, upholstery, x + side * .63, .72, z);
+    addBox(group, .08, .37, .08, mats.woodDark, x + side * .5, .18, z + .22);
+  }
+}
+
+function createCoffeeStation(group, mats, x, z) {
+  addBox(group, .95, .76, .68, mats.wood, x, .44, z);
+  addBox(group, .86, .09, .61, mats.trim, x, .86, z);
+  addBox(group, .48, .42, .34, mats.metalDark, x, 1.12, z - .06);
+  addBox(group, .34, .18, .04, mats.screen, x, 1.13, z + .12, { castShadow: false });
+  addCylinder(group, .09, .075, .14, mats.paper, x + .24, .97, z + .12);
+  addBox(group, .12, .035, .035, mats.metal, x + .34, .99, z + .12);
+}
+
+function createServerRack(group, mats, x, z) {
+  createCabinet(group, mats, x, z);
+  for (let shelf = 0; shelf < 3; shelf += 1) {
+    const y = .4 + shelf * .34;
+    addBox(group, .62, .2, .035, mats.metalDark, x, y, z + .43);
+    for (let light = 0; light < 3; light += 1) {
+      addSphere(group, .025, light === 1 ? mats.lamp : mats.leaf, x - .22 + light * .18, y, z + .46, [1, 1, .6], 8);
+    }
+  }
+}
+
+function createMailSorter(group, mats, x, z) {
+  addBox(group, 1.1, .98, .5, mats.wood, x, .55, z);
+  addBox(group, 1.16, .08, .55, mats.trim, x, 1.07, z);
+  for (let row = 0; row < 3; row += 1) {
+    for (let column = 0; column < 2; column += 1) {
+      addBox(group, .44, .23, .035, mats.woodDark, x - .25 + column * .5, .38 + row * .27, z + .27);
+      addBox(group, .17, .018, .035, mats.paper, x - .25 + column * .5, .42 + row * .27, z + .3);
+    }
+  }
+}
+
+function createArtwork(group, mats, x, z) {
+  addBox(group, .9, 1.08, .1, mats.woodDark, x, 1.25, z);
+  addBox(group, .75, .91, .04, mats.paper, x, 1.25, z + .07);
+  addBox(group, .45, .12, .025, mats.accent, x, 1.35, z + .1);
+  addSphere(group, .18, mats.leafLight, x + .08, 1.16, z + .11, [.8, 1.1, .55], 10);
+  for (const side of [-1, 1]) {
+    addBox(group, .055, .72, .055, mats.woodDark, x + side * .3, .4, z);
+  }
+}
+
+function createProjector(group, mats, x, z) {
+  addBox(group, .9, .12, .58, mats.wood, x, .78, z);
+  addBox(group, .34, .26, .35, mats.metal, x, .96, z);
+  addBox(group, .17, .16, .035, mats.screen, x, .96, z + .2, { castShadow: false });
+  addCylinder(group, .06, .06, .35, mats.metalDark, x - .31, .56, z);
+  addCylinder(group, .06, .06, .35, mats.metalDark, x + .31, .56, z);
+}
+
+function createCalculatorStation(group, mats, x, z) {
+  addBox(group, .86, .12, .58, mats.wood, x, .75, z);
+  addBox(group, .4, .52, .12, mats.metalDark, x, 1.02, z - .04);
+  addBox(group, .3, .13, .025, mats.screen, x, 1.13, z + .03, { castShadow: false });
+  for (let key = 0; key < 9; key += 1) {
+    addBox(group, .055, .035, .035, mats.paper, x - .11 + (key % 3) * .11, .96 - Math.floor(key / 3) * .09, z + .04, { castShadow: false });
+  }
+}
+
+function createEasel(group, mats, x, z) {
+  for (const side of [-1, 1]) {
+    const leg = addBox(group, .07, 1.48, .07, mats.woodDark, x + side * .31, .78, z);
+    leg.rotation.z = side * -.13;
+  }
+  addBox(group, .66, .72, .09, mats.wood, x, 1.15, z - .03);
+  addBox(group, .54, .58, .035, mats.paper, x, 1.15, z + .035);
+  addSphere(group, .15, mats.accent, x, 1.14, z + .07, [.9, .95, .45], 10);
+  addBox(group, .5, .08, .12, mats.wood, x, .7, z + .02);
+}
+
+function createGlobe(group, mats, x, z) {
+  addCylinder(group, .18, .23, .1, mats.woodDark, x, .1, z);
+  addCylinder(group, .055, .07, .42, mats.metal, x, .35, z);
+  addSphere(group, .36, mats.leaf, x, .76, z, [1, 1, 1], 16);
+  const longitude = addMesh(group, new THREE.TorusGeometry(.36, .018, 6, 24), mats.accent, { x, y: .76, z });
+  longitude.rotation.x = Math.PI / 2;
+  const latitude = addMesh(group, new THREE.TorusGeometry(.3, .012, 6, 24), mats.accent, { x, y: .76, z });
+  latitude.rotation.y = Math.PI / 2;
+}
+
+function createTrophy(group, mats, x, z) {
+  addBox(group, .48, .1, .38, mats.woodDark, x, .08, z);
+  addCylinder(group, .13, .09, .2, mats.accent, x, .22, z);
+  addMesh(group, new THREE.ConeGeometry(.25, .48, 12, 1, true), mats.accent, { x, y: .55, z });
+  for (const side of [-1, 1]) {
+    const handle = addMesh(group, new THREE.TorusGeometry(.13, .035, 6, 16), mats.accent, { x: x + side * .25, y: .53, z });
+    handle.rotation.y = Math.PI / 2;
+  }
+}
+
+function createSecurityCamera(group, mats, x, z) {
+  addBox(group, .75, .12, .58, mats.wood, x, .78, z);
+  addCylinder(group, .045, .055, .48, mats.metalDark, x, 1.08, z);
+  addBox(group, .38, .2, .22, mats.metal, x, 1.34, z);
+  addCylinder(group, .095, .095, .055, mats.screen, x, 1.34, z + .13);
+  addSphere(group, .035, mats.lamp, x - .12, 1.34, z + .15, [1, 1, .7], 8);
+}
+
+function createLabEquipment(group, mats, x, z) {
+  addBox(group, .88, .12, .62, mats.wood, x, .76, z);
+  addCylinder(group, .04, .055, .28, mats.metal, x - .25, .96, z);
+  addSphere(group, .14, mats.screen, x - .25, 1.15, z, [.8, 1, .8], 12);
+  addCylinder(group, .14, .1, .18, mats.leafLight, x + .2, .91, z);
+  addCylinder(group, .04, .04, .16, mats.metal, x + .2, 1.08, z);
+}
+
 function createFurniture(group, mats, furniture) {
   const position = gridToWorld(furniture.x, furniture.y);
   switch (furniture.icon) {
@@ -252,6 +468,42 @@ function createFurniture(group, mats, furniture) {
       break;
     case "🪴":
       return createPlant(group, mats, position.x, position.z);
+    case "🛋️":
+      createCouch(group, mats, position.x, position.z);
+      break;
+    case "☕":
+      createCoffeeStation(group, mats, position.x, position.z);
+      break;
+    case "🖧":
+      createServerRack(group, mats, position.x, position.z);
+      break;
+    case "📬":
+      createMailSorter(group, mats, position.x, position.z);
+      break;
+    case "🖼️":
+      createArtwork(group, mats, position.x, position.z);
+      break;
+    case "📽️":
+      createProjector(group, mats, position.x, position.z);
+      break;
+    case "🧮":
+      createCalculatorStation(group, mats, position.x, position.z);
+      break;
+    case "🖌️":
+      createEasel(group, mats, position.x, position.z);
+      break;
+    case "🌍":
+      createGlobe(group, mats, position.x, position.z);
+      break;
+    case "🏆":
+      createTrophy(group, mats, position.x, position.z);
+      break;
+    case "📹":
+      createSecurityCamera(group, mats, position.x, position.z);
+      break;
+    case "🧪":
+      createLabEquipment(group, mats, position.x, position.z);
+      break;
     default:
       break;
   }
@@ -373,7 +625,7 @@ function createKeyObject(group, mats, x, z) {
   return key;
 }
 
-function createKeepsakeObject(group, x, z, index) {
+function createKeepsakeObject(group, x, z, index, style, mats) {
   const color = ITEM_COLORS[index % ITEM_COLORS.length];
   const artifactMaterial = new THREE.MeshStandardMaterial({
     color,
@@ -385,20 +637,85 @@ function createKeepsakeObject(group, x, z, index) {
   const artifact = new THREE.Group();
   artifact.position.set(x, .34, z);
   group.add(artifact);
-  addMesh(artifact, new THREE.DodecahedronGeometry(.21, 0), artifactMaterial, { x: 0, y: 0, z: 0 });
-  const ring = addMesh(artifact, new THREE.TorusGeometry(.28, .025, 6, 24), artifactMaterial, { x: 0, y: 0, z: 0 });
-  ring.rotation.x = Math.PI / 2;
-  addSphere(artifact, .07, material(0xffedc4, .2, .6), 0, .24, 0, [1, .8, 1], 10);
+  const gleam = material(0xffedc4, .2, .6);
+  if (style === "cup") {
+    addCylinder(artifact, .15, .12, .27, artifactMaterial, 0, .04, 0);
+    addMesh(artifact, new THREE.TorusGeometry(.085, .025, 6, 14), artifactMaterial, { x: .15, y: .04, z: 0 });
+  } else if (style === "calculator") {
+    addBox(artifact, .37, .1, .29, artifactMaterial, 0, 0, 0);
+    addBox(artifact, .24, .035, .07, mats.screen, 0, .07, -.07, { castShadow: false });
+    for (let key = 0; key < 6; key += 1) {
+      addBox(artifact, .045, .025, .04, gleam, -.1 + (key % 3) * .1, .07, .015 + Math.floor(key / 3) * .075, { castShadow: false });
+    }
+  } else if (style === "orb") {
+    addSphere(artifact, .23, artifactMaterial, 0, .02, 0, [1, .88, 1], 12);
+  } else if (style === "stamp") {
+    addCylinder(artifact, .15, .14, .09, artifactMaterial, 0, -.05, 0);
+    addCylinder(artifact, .055, .07, .2, mats.woodDark, 0, .09, 0);
+    addSphere(artifact, .08, mats.wood, 0, .2, 0, [1, .8, 1], 10);
+  } else if (style === "ring") {
+    const ring = addMesh(artifact, new THREE.TorusGeometry(.18, .045, 8, 20), artifactMaterial, { x: 0, y: 0, z: 0 });
+    ring.rotation.x = Math.PI / 2;
+    addSphere(artifact, .075, gleam, 0, .16, 0, [1, .8, 1], 10);
+  } else if (style === "card") {
+    addBox(artifact, .4, .045, .29, artifactMaterial, 0, 0, 0);
+    addBox(artifact, .22, .025, .035, mats.paper, 0, .03, -.07, { castShadow: false });
+    addBox(artifact, .27, .02, .025, mats.accent, 0, .03, .02, { castShadow: false });
+  } else if (style === "origami") {
+    addMesh(artifact, new THREE.ConeGeometry(.23, .3, 4), artifactMaterial, { x: 0, y: .03, z: 0 });
+    addBox(artifact, .2, .025, .1, mats.paper, .12, -.08, .02);
+  } else if (style === "flower") {
+    addCylinder(artifact, .025, .03, .24, mats.leaf, 0, -.08, 0);
+    for (let petal = 0; petal < 5; petal += 1) {
+      const angle = petal * Math.PI * 2 / 5;
+      addSphere(artifact, .09, artifactMaterial, Math.cos(angle) * .09, .12 + Math.sin(angle) * .09, 0, [.8, 1, .65], 8);
+    }
+    addSphere(artifact, .06, gleam, 0, .12, 0, [1, .8, .7], 8);
+  } else if (style === "globe") {
+    addCylinder(artifact, .1, .12, .07, mats.woodDark, 0, -.15, 0);
+    addCylinder(artifact, .035, .04, .16, mats.metal, 0, -.04, 0);
+    addSphere(artifact, .19, artifactMaterial, 0, .12, 0, [1, 1, 1], 12);
+  } else if (style === "trophy") {
+    addCylinder(artifact, .08, .06, .12, mats.woodDark, 0, -.1, 0);
+    addMesh(artifact, new THREE.ConeGeometry(.16, .25, 10, 1, true), artifactMaterial, { x: 0, y: .08, z: 0 });
+    for (const side of [-1, 1]) {
+      const handle = addMesh(artifact, new THREE.TorusGeometry(.08, .02, 6, 12), artifactMaterial, { x: side * .14, y: .1, z: 0 });
+      handle.rotation.y = Math.PI / 2;
+    }
+  } else if (style === "gavel") {
+    addCylinder(artifact, .035, .035, .34, artifactMaterial, 0, 0, 0);
+    addBox(artifact, .28, .12, .12, mats.wood, 0, .13, 0);
+    addBox(artifact, .26, .035, .22, mats.woodDark, 0, -.19, 0);
+  } else if (style === "pen" || style === "tech" || style === "key") {
+    addCylinder(artifact, .035, .035, .36, artifactMaterial, 0, 0, 0);
+    addMesh(artifact, new THREE.ConeGeometry(.045, .1, 8), mats.metal, { x: 0, y: -.22, z: 0 });
+    addBox(artifact, .025, .16, .035, gleam, .05, .06, 0);
+  } else if (style === "glove") {
+    addSphere(artifact, .14, artifactMaterial, 0, -.02, 0, [.9, 1.1, .52], 10);
+    for (let finger = 0; finger < 4; finger += 1) {
+      addBox(artifact, .055, .16, .055, artifactMaterial, -.09 + finger * .06, .16, 0);
+    }
+  } else if (style === "microscope") {
+    addBox(artifact, .3, .045, .2, mats.metalDark, 0, -.13, 0);
+    addCylinder(artifact, .025, .03, .3, artifactMaterial, 0, .03, 0);
+    addCylinder(artifact, .08, .08, .08, mats.metal, 0, .2, 0);
+    addBox(artifact, .06, .25, .06, artifactMaterial, .09, .03, 0);
+    addCylinder(artifact, .025, .03, .12, mats.metal, .13, -.09, 0);
+  } else {
+    addMesh(artifact, new THREE.DodecahedronGeometry(.21, 0), artifactMaterial, { x: 0, y: 0, z: 0 });
+    const ring = addMesh(artifact, new THREE.TorusGeometry(.28, .025, 6, 24), artifactMaterial, { x: 0, y: 0, z: 0 });
+    ring.rotation.x = Math.PI / 2;
+  }
   return artifact;
 }
 
-function createItemObject(group, item, index, mats) {
+function createItemObject(group, item, index, mats, design) {
   const position = gridToWorld(item.x, item.y);
   const object = item.type === "key"
     ? createKeyObject(group, mats, position.x, position.z)
     : item.type === "clue"
       ? createClueObject(group, mats, position.x, position.z)
-      : createKeepsakeObject(group, position.x, position.z, index);
+      : createKeepsakeObject(group, position.x, position.z, index, design.artifactStyle, mats);
   object.userData.item = item;
   object.userData.baseY = object.position.y;
   object.userData.found = item.found;
@@ -442,19 +759,20 @@ function registerInteractionTargets(itemObjects, door) {
 }
 
 export function createRoomWorld(level, levelIndex, player, items) {
-  const palette = PALETTES[Math.floor(levelIndex / 6) % PALETTES.length];
+  const design = getRoomDesign(level, levelIndex);
+  const palette = PALETTES[design.paletteIndex];
   const group = new THREE.Group();
   const mats = createMaterialSet(palette);
   const plants = [];
 
-  addFloor(group, mats);
-  addWalls(group, mats);
-  ROOM_FURNITURE.forEach((furniture) => {
+  addFloor(group, mats, design);
+  addWalls(group, mats, design);
+  design.furniture.forEach((furniture) => {
     const plant = createFurniture(group, mats, furniture);
     if (plant) plants.push(plant);
   });
   const door = createExitDoor(group, mats);
-  const itemObjects = items.map((item, index) => createItemObject(group, item, index, mats));
+  const itemObjects = items.map((item, index) => createItemObject(group, item, index, mats, design));
   const actor = createPlayer(mats, player);
   group.add(actor.root);
 
@@ -462,7 +780,7 @@ export function createRoomWorld(level, levelIndex, player, items) {
   pointLight.position.set(-.75, 2.8, -4.5);
   group.add(pointLight);
 
-  const world = { group, actor, door, itemObjects, plants, palette, level, levelIndex };
+  const world = { group, actor, door, itemObjects, plants, palette, level, levelIndex, design };
   world.interactionTargets = registerInteractionTargets(itemObjects, door);
   return world;
 }
