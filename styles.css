@@ -27,16 +27,17 @@ body {
 button { font: inherit; }
 .app-shell { width: min(1600px, 100%); margin: 0 auto; padding: 0 clamp(20px, 2.5vw, 36px); }
 .topbar {
-  height: 74px; display: flex; align-items: center; justify-content: space-between;
+  min-height: 74px; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-rows: auto auto; align-items: center; column-gap: 12px; row-gap: 4px; padding: 6px 0;
   border-bottom: 1px solid var(--line); font-family: 'DM Mono', monospace;
   font-size: 10px; letter-spacing: .14em; color: #a7aaa4;
 }
-.brand { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-size: 12px; font-weight: 500; letter-spacing: .16em; }
+.brand { grid-column: 1; grid-row: 1; display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-size: 12px; font-weight: 500; letter-spacing: .16em; }
 .brand-mark { display: grid; place-items: center; width: 27px; height: 27px; border: 1px solid #aa8d61; border-radius: 50%; color: var(--gold); font-size: 20px; line-height: 1; }
 .brand-light { color: #a6a99f; font-weight: 400; }
-.topbar-center { display: flex; align-items: center; gap: 9px; }
+.topbar-center { grid-column: 2; grid-row: 1; display: flex; align-items: center; justify-self: center; gap: 9px; white-space: nowrap; }
 .live-dot,.room-light { width: 6px; height: 6px; border-radius: 50%; background: #d09b64; box-shadow: 0 0 10px rgba(208,155,100,.7); }
-.topbar-right { display: flex; align-items: center; gap: 20px; }
+.topbar-right { grid-column: 1 / -1; grid-row: 2; display: flex; align-items: center; justify-self: end; gap: 20px; }
 .collection-count { color: var(--gold); letter-spacing: .04em; font-size: 11px; }
 .collection-count b { font-weight: 500; }
 .count-label { color: #9b9f98; }
@@ -173,7 +174,7 @@ kbd { color:#d5b879;border:1px solid rgba(215,187,121,.3);padding:1px 4px;border
 }
 @media (max-width: 760px) {
   .app-shell { padding:0 15px; }
-  .topbar { height:58px; }
+  .topbar { min-height:58px; height:auto; padding:6px 0; }
   .topbar-center { display:none; }
   .game-layout { display:flex;flex-direction:column;gap:17px;padding-top:12px; }
   .left-rail { order:2;width:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,49vw);align-items:center;column-gap:15px; }
